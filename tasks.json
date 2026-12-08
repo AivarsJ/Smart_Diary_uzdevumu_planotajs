@@ -1,7 +1,14 @@
 [
-    "Nopirkt kafiju",
-    "Nosūtīt atskaiti",
-    "Mācīties Python",
-    "Pabeigt PD03",
-    "Izpētīt datu plūsmu"
+    {
+        "text": "Izpildīt uzdevumu",
+        "done": true
+    },
+    {
+        "text": "Mācīties",
+        "done": true
+    },
+    {
+        "text": "Pabeigt PD04",
+        "done": false
+    }
 ]

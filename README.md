@@ -11,6 +11,7 @@ Lietotne paredzēta lietotāja darba uzdevumu un ikdienas plānošanai. Lietotā
 - [x] Uzdevumu pievienošana
 - [ ] Uzdevumu dzēšana
 - [x] Datu saglabāšana lokālā failā
+- [x] Uzdevuma atzīmēšana kā pabeigtam
 
 ## Lietotnes funkcionalitāte
 - Lietotājs var ievadīt jaunu uzdevumu teksta ievades laukā.
@@ -22,12 +23,22 @@ Lietotne paredzēta lietotāja darba uzdevumu un ikdienas plānošanai. Lietotā
 - Uzdevumi tiek saglabāti arī pēc programmas aizvēršanas.
 - Atkārtoti palaižot lietotni, iepriekš saglabātie uzdevumi tiek automātiski ielādēti.
 
+- Nepabeigtie uzdevumi tiek attēloti ar `[ ]`, bet pabeigtie ar `[x]`.
+- Lietotājs var izvēlēties uzdevumu sarakstā un nospiest pogu „Pabeigt uzdevumu”.
+
 ## Datu glabāšana (PD03)
 - Programmas darbības laikā aktuālie uzdevumi tiek glabāti Python sarakstā `self.tasks`.
 - Metode `update_ui()` attēlo saraksta saturu vidžetā `QListWidget`.
 - Metode `save_tasks()` pēc katra veiksmīgi pievienota uzdevuma saglabā sarakstu lokālajā datnē `tasks.json` UTF-8 kodējumā.
 - Metode `load_tasks()` programmas palaišanas laikā nolasa saglabātos uzdevumus.
 - Ja datne `tasks.json` nepastāv, programma sāk darbu ar tukšu sarakstu. Datne tiek izveidota pēc pirmā uzdevuma pievienošanas.
+
+## Uzdevuma izpildes stāvoklis (PD04)
+- Sarakstā `self.tasks` katrs uzdevums tiek glabāts kā Python vārdnīca ar īpašībām `text` un `done`.
+- Jauns uzdevums tiek izveidots ar `done = False`.
+- Metode `complete_task()` izvēlētajam uzdevumam piešķir `done = True`, saglabā datus un atjauno saskarni. Ja uzdevums nav izvēlēts, dati netiek mainīti.
+- Uzdevumu teksts un izpildes stāvoklis tiek saglabāti datnē `tasks.json` un automātiski atjaunoti pēc programmas restartēšanas.
+- Iepriekšējā PD03 JSON formāta automātiska pārveidošana netiek veikta.
 
 ## Tehnoloģijas
 Python 3.14.0, PySide6, Git
