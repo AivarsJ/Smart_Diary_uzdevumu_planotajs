@@ -9,9 +9,10 @@ Lietotne paredzēta lietotāja darba uzdevumu un ikdienas plānošanai. Lietotā
 ## MVP apjoms
 - [x] Pirmais strādājošais logs
 - [x] Uzdevumu pievienošana
-- [ ] Uzdevumu dzēšana
+- [x] Uzdevumu dzēšana
 - [x] Datu saglabāšana lokālā failā
 - [x] Uzdevuma atzīmēšana kā pabeigtam
+- [x] Uzdevuma teksta rediģēšana
 
 ## Lietotnes funkcionalitāte
 - Lietotājs var ievadīt jaunu uzdevumu teksta ievades laukā.
@@ -26,6 +27,11 @@ Lietotne paredzēta lietotāja darba uzdevumu un ikdienas plānošanai. Lietotā
 - Nepabeigtie uzdevumi tiek attēloti ar `[ ]`, bet pabeigtie ar `[x]`.
 - Lietotājs var izvēlēties uzdevumu sarakstā un nospiest pogu „Pabeigt uzdevumu”.
 
+- Lietotājs var izvēlēties uzdevumu un nospiest pogu „Rediģēt”, lai mainītu tā tekstu.
+- Rediģēšanu var atcelt; tukšs teksts un teksts, kas satur tikai atstarpes, netiek saglabāts.
+- Lietotājs var izvēlēties uzdevumu, nospiest pogu „Dzēst” un apstiprināt dzēšanu.
+- Ja uzdevums nav izvēlēts, rediģēšana un dzēšana nemaina datus.
+
 ## Datu glabāšana (PD03)
 - Programmas darbības laikā aktuālie uzdevumi tiek glabāti Python sarakstā `self.tasks`.
 - Metode `update_ui()` attēlo saraksta saturu vidžetā `QListWidget`.
@@ -39,6 +45,24 @@ Lietotne paredzēta lietotāja darba uzdevumu un ikdienas plānošanai. Lietotā
 - Metode `complete_task()` izvēlētajam uzdevumam piešķir `done = True`, saglabā datus un atjauno saskarni. Ja uzdevums nav izvēlēts, dati netiek mainīti.
 - Uzdevumu teksts un izpildes stāvoklis tiek saglabāti datnē `tasks.json` un automātiski atjaunoti pēc programmas restartēšanas.
 - Iepriekšējā PD03 JSON formāta automātiska pārveidošana netiek veikta.
+
+## Uzdevumu rediģēšana un dzēšana (PD05)
+- Metode `edit_task()` nosaka izvēlētā uzdevuma indeksu ar `currentRow()` un atver `QInputDialog.getText()` dialoglodziņu ar pašreizējo tekstu.
+- Pēc ievades apstiprināšanas un validācijas tiek mainīta `self.tasks[row]["text"]` vērtība, saglabājot uzdevuma izpildes stāvokli.
+- Metode `delete_task()` pieprasa dzēšanas apstiprinājumu ar `QMessageBox.question()` un izņem izvēlēto uzdevumu no datu modeļa ar `self.tasks.pop(row)`.
+- Abas metodes pārtrauc darbību, ja `currentRow()` atgriež `-1`.
+- Pēc veiksmīgas rediģēšanas vai dzēšanas metode `save_tasks()` saglabā aktuālos datus datnē `tasks.json`, un `update_ui()` atjauno saskarni.
+- Pēc programmas restartēšanas rediģētais teksts saglabājas, bet izdzēstie uzdevumi neatgriežas.
+
+## CRUD datu pārvaldība
+Lietotne demonstrē visas četras CRUD pamatdarbības:
+
+| Darbība | Funkcionalitāte | Metode |
+| --- | --- | --- |
+| Create | Jauna uzdevuma izveidošana | `add_task()` |
+| Read | Uzdevumu nolasīšana un attēlošana | `load_tasks()`, `update_ui()` |
+| Update | Uzdevuma teksta un izpildes stāvokļa maiņa | `edit_task()`, `complete_task()` |
+| Delete | Izvēlētā uzdevuma dzēšana | `delete_task()` |
 
 ## Tehnoloģijas
 Python 3.14.0, PySide6, Git

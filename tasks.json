@@ -1,14 +1,14 @@
 [
     {
-        "text": "Izpildīt uzdevumu",
+        "text": "Piezvanīt klientam",
+        "done": false
+    },
+    {
+        "text": "Mācīties Python",
         "done": true
     },
     {
-        "text": "Mācīties",
-        "done": true
-    },
-    {
-        "text": "Pabeigt PD04",
+        "text": "Sagatavot PD05 atskaiti",
         "done": false
     }
 ]
