@@ -114,7 +114,10 @@ class MainWindow(QMainWindow):
                 return json.load(f)
         except FileNotFoundError:
             return []
-    
+        except json.JSONDecodeError:
+            self.show_corrupted_data_warning()
+            return []
+        
     def complete_task(self):
         """Maina uzdevuma izpildes statusu uz "Izpildīts". """
     
@@ -184,6 +187,15 @@ class MainWindow(QMainWindow):
         self.tasks.pop(row)
         self.save_tasks()
         self.update_ui()
+    
+    def show_corrupted_data_warning(self):
+        ""'Parāda datu kļūdu paziņojumu.""'
+        QMessageBox.warning(
+            self,
+            "Datu ielādes kļūda",
+            "Neizdevās nolasīt failu 'tasks.json', jo dati ir bojāti.\n"
+            "Lietotne turpina darbu ar tukšu uzdevumu sarakstu."
+        )
     
 if __name__ == "__main__":
     #Palaiž lietotni SmartDiary.

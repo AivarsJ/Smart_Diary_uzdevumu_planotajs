@@ -1,6 +1,6 @@
 [
     {
-        "text": "Piezvanīt klientam",
+        "text": "Piezvanīt klientam Jānim",
         "done": false
     },
     {
@@ -8,7 +8,15 @@
         "done": true
     },
     {
-        "text": "Sagatavot PD05 atskaiti",
+        "text": "Iztīrīt zobus",
+        "done": false
+    },
+    {
+        "text": "Nosūtīt atskaiti",
+        "done": false
+    },
+    {
+        "text": "Sagatavot prezentāciju",
         "done": false
     }
 ]

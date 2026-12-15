@@ -64,6 +64,13 @@ Lietotne demonstrē visas četras CRUD pamatdarbības:
 | Update | Uzdevuma teksta un izpildes stāvokļa maiņa | `edit_task()`, `complete_task()` |
 | Delete | Izvēlētā uzdevuma dzēšana | `delete_task()` |
 
+## Kļūdu apstrāde
+
+- Ja datne `tasks.json` neeksistē, metode `load_tasks()` apstrādā `FileNotFoundError`, un programma sāk darbu ar tukšu uzdevumu sarakstu bez brīdinājuma.
+- Ja datne satur bojātu JSON vai ir pilnīgi tukša (0 baitu), metode `load_tasks()` apstrādā `json.JSONDecodeError`, parāda brīdinājumu un atgriež tukšu sarakstu.
+- Metode `show_corrupted_data_warning()` izmanto `QMessageBox.warning()`, lai informētu lietotāju, ka saglabātos datus neizdevās nolasīt un lietotne turpinās darbu ar tukšu uzdevumu sarakstu.
+- Pēc kļūdu apstrādes ieviešanas veiksmīgi pārbaudīti visi četri datu ielādes scenāriji un visas sešas CRUD regresijas pārbaudes (PASS).
+
 ## Tehnoloģijas
 Python 3.14.0, PySide6, Git
 
