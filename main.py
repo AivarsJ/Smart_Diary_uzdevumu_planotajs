@@ -10,15 +10,19 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
     QInputDialog,
-    QMessageBox
+    QMessageBox,
+    QComboBox
 )
+
+PRIORITIES = ["Zema", "Normāla", "Augsta"]
+DEFAULT_PRIORITY = "Normāla"
 
 class MainWindow(QMainWindow):
     def __init__(self):
         # Izveido galveno logu
         super().__init__()
         self.setWindowTitle("PC1 — Uzdevumu pārvaldnieks")
-        self.setGeometry(100, 100, 400, 200)
+        self.setGeometry(100, 100, 400, 400)
         
         # Ielādē saglabātos datus
         self.tasks = self.load_tasks()
@@ -39,11 +43,16 @@ class MainWindow(QMainWindow):
         self.complete_button = QPushButton("Pabeigt uzdevumu")
         self.edit_button = QPushButton("Rediģēt")
         self.delete_button = QPushButton("Dzēst")
+        self.delete_done_button = QPushButton("Dzēst pabeigtos uzdevumus")
         self.task_list = QListWidget()
+        self.priority_combo = QComboBox()
+        self.priority_combo.addItems(PRIORITIES)
+        self.priority_combo.setCurrentText(DEFAULT_PRIORITY)
         
         # Horizontālais izkārtojums
         input_layout = QHBoxLayout()
         input_layout.addWidget(self.task_input)
+        input_layout.addWidget(self.priority_combo)
         input_layout.addWidget(self.add_button)
                 
         # Vertikālais izkārtojums
@@ -53,6 +62,7 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.complete_button)
         main_layout.addWidget(self.edit_button)
         main_layout.addWidget(self.delete_button)
+        main_layout.addWidget(self.delete_done_button)
         
         # Pievieno vidžetus un izkārtojumu galvenajai lapai
         central_widget = QWidget()
@@ -62,6 +72,7 @@ class MainWindow(QMainWindow):
         self.complete_button.clicked.connect(self.complete_task)
         self.edit_button.clicked.connect(self.edit_task)
         self.delete_button.clicked.connect(self.delete_task)
+        self.delete_done_button.clicked.connect(self.delete_done_tasks)
 
     def add_task(self):
         """Pievieno jaunu uzdevumu uzdevumu sarakstam."""
@@ -74,7 +85,10 @@ class MainWindow(QMainWindow):
             return # Ja teksts ir tukšs, pārtraucam izpildi
         
         # 3. Izveidojam uzdevuma vārdnīcu
-        task = {"text": task_text, "done": False}
+        task = {"text": task_text,
+                "done": False,
+                "priority": self.priority_combo.currentText()
+        }
         
         # 4. Pievienojam uzdevumu Python sarakstam
         self.tasks.append(task)  
@@ -97,7 +111,7 @@ class MainWindow(QMainWindow):
                 prefix = "[x] "
             else:
                 prefix = "[ ] "
-            display_text = prefix + task["text"]
+            display_text = f"{prefix}[{task['priority']}] {task['text']}"
             self.task_list.addItem(display_text)
     
     def save_tasks(self):
@@ -111,7 +125,11 @@ class MainWindow(QMainWindow):
     
         try:
             with open("tasks.json", "r", encoding="utf-8") as f:
-                return json.load(f)
+                tasks = json.load(f)
+                for task in tasks:
+                    if task.get("priority") not in PRIORITIES:
+                        task["priority"] = DEFAULT_PRIORITY
+                return tasks
         except FileNotFoundError:
             return []
         except json.JSONDecodeError:
@@ -128,26 +146,41 @@ class MainWindow(QMainWindow):
             self.update_ui()
             
     def edit_task(self):
-        """Uzdevumu teksta rediģēšana."""
+        """Uzdevumu teksta un prioritātes rediģēšana."""
     
         row = self.task_list.currentRow()
         if row == -1:
             return
-        current_text = self.tasks[row]["text"]
+        
+        task = self.tasks[row]
+        
         # Atveram dialoglodziņu, kurā jau ierakstīts esošais teksts
-        new_text, ok = QInputDialog.getText(
+        new_text, ok_text = QInputDialog.getText(
             self,
             "Rediģēt uzdevumu",
             "Uzdevuma teksts:",
-            text=current_text
+            text=task["text"]
         )
-        # Pārbaudām: vai lietotājs nospieda OK un teksts nav tukšs?
-        if ok and new_text.strip():
-            self.tasks[row]["text"] = new_text.strip()
-            self.save_tasks()
-            self.update_ui()
-            # Atjaunojam iezīmējumu, jo update_ui() sarakstu pārzīmē no jauna
-            self.task_list.setCurrentRow(row)
+        
+        if not ok_text or not new_text.strip():
+            return
+        
+        # Prioritātes rediģēšana
+        current_index = PRIORITIES.index(task["priority"])
+        priority, ok_priority = QInputDialog.getItem(
+            self, "Prioritāte", "Izvēlies prioritāti:",
+            PRIORITIES, current_index, False   # False — lietotājs nevar ierakstīt savu vērtību
+        )
+        if not ok_priority:
+            return
+        
+         # Saglabājam apstiprinātās izmaiņas
+        task["text"] = new_text.strip()
+        task["priority"] = priority
+
+        self.save_tasks()
+        self.update_ui()
+        self.task_list.setCurrentRow(row)
     
     def delete_task(self):
         """Uzdevuma dzēšana ar dzēšanas apstiprināšanu"""
@@ -170,26 +203,32 @@ class MainWindow(QMainWindow):
         self.update_ui()
     
     def delete_done_tasks(self):
-        """Pēc astlases veic paveikto uzdevumu dzēšanu"""
-        row = self.task_list.currentRow()
-        if row == -1:
+        """Dzēš visus pabeigtos uzdevumus."""
+
+        # Pārbaudām, vai ir pabeigti uzdevumi
+        if not any(task["done"] for task in self.tasks):
             return
-        
-        # Paturam tikai tos uzdevumus, kas vēl nav paveikti
-        self.tasks = [task for task in self.tasks if not task["done"]]
+
+        # Pieprasām dzēšanas apstiprinājumu
         answer = QMessageBox.question(
             self,
             "Dzēst uzdevumus",
-            "Vai tiešām dzēst šos uzdevumus?"
+            "Vai tiešām dzēst visus pabeigtos uzdevumus?"
         )
+
         if answer != QMessageBox.StandardButton.Yes:
             return
-        self.tasks.pop(row)
+
+        # Paturam tikai nepabeigtos uzdevumus
+        self.tasks = [
+            task for task in self.tasks if not task["done"]
+        ]
+
         self.save_tasks()
         self.update_ui()
     
     def show_corrupted_data_warning(self):
-        ""'Parāda datu kļūdu paziņojumu.""'
+        """Parāda datu kļūdu paziņojumu."""
         QMessageBox.warning(
             self,
             "Datu ielādes kļūda",

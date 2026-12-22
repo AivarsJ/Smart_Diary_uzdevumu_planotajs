@@ -1,22 +1,17 @@
 [
     {
-        "text": "Piezvanīt klientam Jānim",
-        "done": false
-    },
-    {
-        "text": "Mācīties Python",
-        "done": true
-    },
-    {
-        "text": "Iztīrīt zobus",
-        "done": false
-    },
-    {
-        "text": "Nosūtīt atskaiti",
-        "done": false
+        "text": "Iztīrīt sunim zobus",
+        "done": true,
+        "priority": "Augsta"
     },
     {
         "text": "Sagatavot prezentāciju",
-        "done": false
+        "done": false,
+        "priority": "Normāla"
+    },
+    {
+        "text": "Iesniegt atskaiti",
+        "done": false,
+        "priority": "Augsta"
     }
 ]
